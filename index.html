@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">    
+    <title>Actividad 1</title>
+
+    <style>
+
+        html, body{
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace;
+            background: whitesmoke;
+            font-size: 1em;
+        }
+
+        h1{
+            text-align: center;
+            margin: 0;
+            background-color: #448D8D;
+        }
+       
+        table {
+            width: 100%;
+            border-collapse: collapse;  
+            background: #B4F0A5;      
+            border: 0;            
+        }
+
+        thead th{
+            background-color: #1C861C;
+            color: white;
+            padding: 5px;
+            border: 0;
+        }
+
+        thead tr{
+            text-align: left;               
+        }
+
+        tbody tr:nth-child(2n+1){
+            background-color: white ;
+        }
+       
+
+
+        .btn-eliminar {
+            background-color: #dc3545;
+            color: white;
+            border: 1px solid black;
+        }
+
+        .btn-eliminar:hover {
+            background-color: #a71d2a;
+        }
+
+        button{
+            border-radius: 5px;
+            height: 30px;
+            background-color: #349E34;
+            color: white;
+            border: 1px solid #3a76cf;
+            font-weight: bold;
+        }
+
+       form {
+            margin-bottom: 20px;
+        }
+
+        input[type="text"]{
+         padding: 5px;
+        border: 1px solid #349E34;
+        border-radius: 4px; 
+        }
+        
+
+        input[type="number"] {
+        padding: 5px;
+        border: 1px solid gray;
+        border-radius: 4px;        
+        }
+
+        .divAgregar {           
+            gap: 10px;
+            margin: 10px;
+        }
+
+        
+        .divPromedio {
+            margin: 10px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .divPromedio span {        
+            color: #27ae60;
+            font-weight: bold;            
+        }
+
+        
+    </style>
+
+</head>
+
+    <body>
+        <h1>Calificaciones</h1>        
+        
+        <form>
+            <div class="divAgregar">
+                <input type="text" id="nombreTexto" placeholder="Nombre del alumno" required>
+                <button type="submit" id="btnAgregar">Agregar</button>
+            </div>
+            
+            <div class="divPromedio">
+                <label id="lblpromedio">Promedio del grupo:</label>
+                <span id="promedio"></span>
+            </div>
+            
+            
+        </form>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Nombre del alumno</th>
+                    <th>Calificación</th>   
+                    <th>Estado</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                
+            </tbody>
+        </table>    
+    </body>
+<script>
+        const btn = document.getElementById("btnAgregar");
+        const txt = document.getElementById("nombreTexto");
+        const tbody = document.querySelector("tbody");
+        let incompletos = false;
+        
+
+        function calculoCalificaciones(){
+            let filas = tbody.rows;
+            let suma = 0;
+            let contador = 0;
+            let hayPendiente = false;
+
+             for(let i = 0; i< filas.length; i++){
+                 let input = filas[i].cells[1].querySelector("input");
+                 let estado = filas[i].cells[2].textContent;
+                  let calificacion = parseInt(input.value);
+
+                 if (!isNaN(calificacion) && calificacion >= 0 && calificacion <= 100) {
+                     suma += calificacion;
+                     contador++;
+                    } 
+
+                if(estado == "Pendiente" || input.value =="" ){
+                    hayPendiente = true;
+                }
+                if(hayPendiente){
+                    document.getElementById("promedio").textContent = "Los campos de calificaión deben ser completados";
+                     document.getElementById("promedio").style.color = "red"
+                }else{
+                     document.getElementById("promedio").textContent =  promedio = contador > 0 ? Math.round((suma / contador) * 100) / 100 : 0; ;
+                     document.getElementById("promedio").textContent = promedio;
+                      document.getElementById("promedio").style.color = "green";
+                     
+                }
+
+                
+
+              
+             }
+
+        }
+          
+               
+        btn.addEventListener("click", function() {        
+            let nombre = txt.value;
+            let filas = tbody.rows;                        
+
+            
+            
+            let tr = document.createElement("tr");
+            
+            let tdNombre = document.createElement("td");
+            tdNombre.textContent = txt.value;
+            
+            let tdCalificacion = document.createElement("td");
+            let inputCalificacion = document.createElement("input");
+            inputCalificacion.type = "number";
+            tdCalificacion.appendChild(inputCalificacion);      
+            
+            let tdEstado = document.createElement("td");
+            tdEstado.textContent = "Pendiente";
+            tdEstado.style.color = "gray";
+            tdEstado.style.fontWeight = "bold";
+            
+            
+            let tdEliminar = document.createElement("td");
+            let btnEliminar = document.createElement("button");
+            btnEliminar.textContent = "Eliminar";
+            btnEliminar.classList.add("btn-eliminar");
+            
+            btnEliminar.addEventListener("click", function(){
+                tr.remove();
+                calculoCalificaciones();
+            });
+            
+            tdEliminar.appendChild(btnEliminar);
+            
+            tr.appendChild(tdNombre);
+            tr.appendChild(tdCalificacion);
+            tr.appendChild(tdEstado);
+            tr.appendChild(tdEliminar);
+            
+            tbody.appendChild(tr);
+            
+            txt.value = "";
+            txt.focus();
+            
+            
+            inputCalificacion.addEventListener("input", function(){
+                const valor = parseInt(inputCalificacion.value);
+                
+                
+                if(!isNaN(valor)){
+                    if(valor >= 70 && valor <= 100){
+                        tdEstado.textContent = "Aprobado";
+                        tdEstado.style.color = "green";
+                        tdEstado.style.fontWeight = "bold";
+                    } else{
+                        tdEstado.textContent = "Pendiente";
+                        tdEstado.style.color = "gray";
+                        tdEstado.style.fontWeight = "bold";
+                    }    
+                    
+                    if(valor >= 0 && valor <70){
+                        tdEstado.textContent = "Reprobado";
+                        tdEstado.style.color = "Red";
+                        tdEstado.style.fontWeight = "bold";
+                    }   
+                    
+                }
+                else{
+                    tdEstado.textContent = "Pendiente";
+                    tdEstado.style.color = "gray";
+                    tdEstado.style.fontWeight = "bold";
+                }    
+                
+                if(inputCalificacion.value < 0 || inputCalificacion.value > 100)
+                {                        
+                    inputCalificacion.setCustomValidity("La calificación debe estar entre 0 y 100.");
+                }
+                else{                         
+                    inputCalificacion.setCustomValidity("");
+                }
+                inputCalificacion.reportValidity();
+                
+                calculoCalificaciones()
+                
+            
+                
+            });
+            
+            
+        });
+        </script>
+        
+        
+        
+        </html>
